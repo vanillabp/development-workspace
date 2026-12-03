@@ -1,6 +1,6 @@
 ---
 name: vanillabp-blueprints
-description: Rules for writing and changing VanillaBP blueprints (vanillabp-blueprints/blueprints and the catalogue in vanillabp-blueprints/.github) - what a workflow module must bring, dependencies on support instead of adapters, API-first modules with client and server and their auto-configuration, where client keys live, frontends with a generated client, the shape of Business Cockpit blueprints, templates, endpoint paths, form endpoints and HTTP methods, access groups against feature roles, twin hashes, the local checks before a push, and the blueprint index. Use before creating or reviewing a blueprint, before writing an agent task for one, and before merging a change elsewhere (cockpit, platform) that the blueprints consume.
+description: Rules for writing and changing VanillaBP blueprints (vanillabp-blueprints/blueprints and the catalogue in vanillabp-blueprints/.github) - what a workflow module must bring, dependencies on support instead of adapters, API-first modules with client and server and their auto-configuration, where client keys live, frontends with a generated client, the shape of Business Cockpit blueprints, templates, endpoint paths, form endpoints and HTTP methods, BPMN diagrams rendered by bpmn-js, access groups against feature roles, twin hashes, the local checks before a push, and the blueprint index. Use before creating or reviewing a blueprint, before writing an agent task for one, and before merging a change elsewhere (cockpit, platform) that the blueprints consume.
 ---
 
 # Writing VanillaBP blueprints
@@ -108,6 +108,18 @@ with two modules and two groups with different values proves it.
 
 **Why.** Both points were missing in a Vue blueprint. The older generator `typescript-fetch` of
 openapi-generator needs Java and was replaced.
+
+### BPMN diagrams are drawn by bpmn-js
+
+**Rule.** A BPMN diagram is always rendered with [bpmn-js](https://bpmn.io/toolkit/bpmn-js/), in a
+user interface (a case page, the dev shell, a module UI) and in a build which makes PNG or SVG
+files for documentation (`bpmn-to-image`, which uses bpmn-js). Never draw the diagram yourself from
+the `BPMNDI` data, and do not use another library. In a UI use the `Viewer` or `NavigatedViewer`
+and mark elements with overlays or markers. Take the npm package from npmjs, even if a company
+registry does not list it, and load it only on the page which shows the diagram.
+
+**Why.** An agent once drew the process view of a case page as hand-made SVG, because the
+registry at hand had no bpmn-js. The quality of bpmn-js is much better, and readers know its look.
 
 ## 5. Business Cockpit blueprints
 

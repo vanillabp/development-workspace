@@ -161,6 +161,11 @@ warns at startup when its workers take the whole pool (`Camunda8WorkerConnection
   "Task cancellation arrives at the next wake-up, not at the moment" has the details.
 - A listener somebody modelled is served only behind `allow-listeners`, and its method hears
   `CREATED` when it fires. Decision 27 in the adapter's `DECISIONS.md` explains why.
+- The VanillaBP lifecycle listeners carry `retries="1"`, not `"0"` as in version 1. A gateway can
+  fail to hand over a job it already activated; it then gives the job back with a FAIL command,
+  and that uses up a retry. With `retries="0"` the lost delivery becomes an incident and the user
+  task stays in `CREATING`. The README section "The retry a lost listener delivery needs"
+  explains it. Go back to `"0"` only when Camunda has fixed this, and mark the text as replaced.
 
 **Rule.** A Camunda 8 feature that you only see in the client library is proven only when a
 cluster has accepted it. Line-specific code of a preview line never reaches a cluster in a

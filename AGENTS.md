@@ -17,24 +17,58 @@ The workspace holds the active VanillaBP repositories as git submodules (see `.g
 - Most repositories have a GitHub wiki, checked out as `<repo>.wiki`.
 
 Old versions (1.x) of the adapters lived in the Camunda Community Hub. Now the repositories of the
-`vanillabp` organisation are the ones that count.
+`vanillabp` organisation are the ones that count. "BC" in issues and messages means Business
+Cockpit.
+
+Three repositories follow other rules:
+
+- `business-cockpit-angular-ui` is legacy. Read it as a reference for old code, but change nothing
+  there, not even for a red `main`. Leave it out of changes across all repositories, such as a
+  Node upgrade.
+- `process-engine-api-adapter` was not released with 2.0, because of the open gaps in its
+  `GAPS.md`. Its snapshots are still published: the Business Cockpit and the Hazelcast cache use
+  them.
+- `spring-boot-support` is the 1.x line. 1.x users may still need fixes, so keep its release
+  workflow working, keep it on `io.vanillabp:release-parent:1.1.1`, and leave it out of parent
+  raises across all repositories.
+
+The routine work around the repositories (Renovate, reruns, nightly builds, fork syncs, issues of
+users) is described in the repository `vanillabp/ops`. Its `OPERATIONS.md` says what starts a task,
+who does it, and when a human decides. Its `STOP-LIST.md` lists the versions we do not take yet.
 
 ## Where to find work
 
+- A red build on `main` or in a nightly run, see [Red builds first](#red-builds-first).
 - The issues of each repository. Users report bugs and wishes there.
-- The public GitHub projects of the `vanillabp` organisation:
+- The public GitHub projects of the `vanillabp` organisation, one per repository, for example
   [platform](https://github.com/orgs/vanillabp/projects/2),
   [Camunda 7 adapter](https://github.com/orgs/vanillabp/projects/3),
   [Camunda 8 adapter](https://github.com/orgs/vanillabp/projects/4),
   [Process Engine API adapter](https://github.com/orgs/vanillabp/projects/5).
-- A red build on `main` or in a nightly run, see [Red builds first](#red-builds-first).
+  `gh project list --owner vanillabp` lists all of them.
+
+Issues belong to the users. Never open an issue for our own work. A story of our own is a draft
+item in the project of its repository:
+
+- Write it in plain English, with enough context that a newcomer can pick it up. No internal
+  content: no quotes from conversations, no support ticket numbers, no customer names.
+- A story which touches two repositories gets a draft in each project, each linking to the other.
+- The fields are Status (Backlog, Ready, In progress, In review, Done), Size and Priority (P0 is
+  needed for the next release, P1 if there is time, P2 can wait).
+- Set the status to In progress when the work starts, and to Done when the `main` run after the
+  merge is green. Why: whoever reads the project sees what runs and what only waits.
+- A finding on the way becomes a new story in the project, not extra work inside the current
+  change. Why: a finding that lives only in a report or a chat is lost for planning.
 
 ## How a change runs
 
 This is the default. Work this way without being asked.
 
 1. The main session plans and checks. Sub-agents do the work, one per change, several in parallel
-   when they do not touch the same files.
+   when they do not touch the same files. Give a sub-agent the Opus model for routine work
+   (implementation, builds, tests, experiments), and keep the strongest model for hard debugging,
+   large rewrites and reviews. Why: routine work is done as well, it costs less, and its tool
+   output stays out of the main session.
 2. Each agent works in its own worktree and writes to its own log directory, see
    [Worktrees and agents](#worktrees-and-agents).
 3. Build and test only the area of the change, with its new and its old tests. The full build runs
@@ -45,13 +79,14 @@ This is the default. Work this way without being asked.
 5. Before the pull request, check numbers you add against `main` and open pull requests, see
    [DECISIONS.md](#decisionsmd).
 6. Whoever depends on the change follows in the same change: adapters after the platform snapshot,
-   then blueprints and wikis, see [Scope of a change](#scope-of-a-change).
+   then the Business Cockpit, then blueprints and wikis, see [Scope of a change](#scope-of-a-change).
 7. No agent waits for CI. It pushes and ends its turn. The main session keeps one wait job per pull
    request. Why: this frees the agent at once and saves a wake-up per change.
 8. The `main` run after a merge does not block the next change. Wait for it only when the next work
    needs the published snapshot.
 9. Open one pull request in every repository the change touches, in the order of the dependency
-   chain. Fix what turns red until all is green. Merge only when the maintainer allowed it.
+   chain. Fix what turns red until all is green. Merge only when the maintainer allowed it, or when
+   the rules for Renovate below allow it, see [Merging](#merging).
 10. A change is done when the `main` run after the merge is green. Read its conclusion, see
     [Waiting](#waiting-for-builds-and-ci).
 11. Finish one batch completely before you start the next. You may prepare the next batch while a
@@ -61,7 +96,8 @@ This is the default. Work this way without being asked.
     `workflow` scope. Try it and check with `gh pr view <n> --json state,mergeCommit`. If GitHub
     refuses, give the maintainer one list of such pull requests.
 14. A branch pushed only as a backup must not cost CI. The `push` triggers run on `main` only and
-    the builds run on `pull_request`. If that changes, cancel the run the push started.
+    the builds run on `pull_request`. If that changes, ask the maintainer to cancel the run the push
+   started.
 15. Before you report done: remove the worktree and the branch, check running processes and
     containers, see [Clean up](#clean-up).
 
@@ -118,8 +154,10 @@ This is the default. Work this way without being asked.
 8. Watch the jobs of a matrix one by one and look at a red job at once. The other jobs may run on.
    The same holds for several pull requests: watch each, and start the analysis when the first
    turns red. Why: the Camunda 8 lines take from one to over forty minutes.
-9. Stop a run early when it clearly goes wrong (wrong test selection, a hanging container, an error
-   already in the log). Why: a 40-minute run which fails after two minutes costs the full time.
+9. Stop a local run early when it clearly goes wrong (wrong test selection, a hanging container, an
+   error already in the log). Why: a 40-minute run which fails after two minutes costs the full
+   time. A run on GitHub is cancelled only by the maintainer, so tell them what you saw and which run
+   it is, see [What only the maintainer does](#what-only-the-maintainer-does).
 
 The hook `.claude/hooks/no-unbounded-wait.sh` rejects a `while`/`until` loop with `sleep` and without
 `timeout`. The hook is the safety net, not the rule. More on reading checks: skill
@@ -128,23 +166,93 @@ The hook `.claude/hooks/no-unbounded-wait.sh` rejects a `while`/`until` loop wit
 ## Pull requests and order across repositories
 
 - Every change goes on its own branch and through a pull request to `main`, in every repository,
-  `blueprints` included. Never push to `main` directly.
-- Delete the branch when you merge (`gh pr merge <n> --delete-branch`). With stacked pull requests,
-  first move the base of the follow-up pull request to `main`, or deleting the branch closes it.
+  `blueprints` included. Never push to `main` directly, and never force-push.
+- Open pull requests in the organisations `vanillabp` and `vanillabp-blueprints` without asking.
 - GitHub wikis have no pull requests. See skill `vanillabp-docs-and-wikis`.
 - Before you push to an existing pull request branch, read `gh pr view <n> --json state`. If it is
   merged, start a new branch from `origin/main`, cherry-pick the commit and open a new pull request.
   Why: a push to a merged branch still starts a green CI run and looks like success, but the commit
   never reaches `main`.
-- Order across repositories: platform first, merge, wait for the snapshot, then the adapters, then
-  the blueprints. Prepare and push the adapter commits, but hold back the pull request (or open it as
-  a draft) and say what it waits for. Why: adapter CI reads the published snapshot and turns red
-  against the old one, although the code is right.
+- Order across repositories: platform, adapters, Business Cockpit, blueprints. Each stage merges
+  only after the snapshots of the stage before are published. Prepare and push the commits of the
+  next stage, but hold back its pull request (or open it as a draft) and say what it waits for.
+  Why: CI of the next stage reads the published snapshot and turns red against the old one,
+  although the code is right.
+- The forks `operaton-adapter` and `cibseven-adapter`, and their counterparts
+  `business-cockpit-operaton-adapter` and `business-cockpit-cibseven-adapter`, take Camunda 7 code
+  and dependency updates only through their sync script `bin/sync-from-camunda7.sh`, never by a
+  change by hand. A sync pull request is merged with a merge commit. Its run may wait at
+  `action_required` until somebody approves it. Details: skill `vanillabp-adapter-building`,
+  section "How a Camunda 7 change reaches the forks".
 - A rename in the SPI or in `test-utils` is merged only when the follow-up branches of all
   consumers exist and are confirmed. An announcement holds nothing up. Why: until the snapshot is
   published, everything looks green; after it, every consumer is red. Check a published snapshot
   with `unzip -l` on the jar. If you must build locally in between, adapt the consumer only in your
   worktree and keep that out of your commit.
+
+### Merging
+
+- Merge with a merge commit, never squash or rebase: `gh pr merge <n> --merge --delete-branch`.
+  Why: each change stays visible as one unit in the history, and the fork syncs depend on the
+  merge base which a merge commit keeps.
+- One merge per repository at a time. The next merge waits for the green `main` run of the previous
+  one, found by its merge commit (skill `vanillabp-ci-and-github`).
+- Delete the head branch of a merged pull request. If one was merged without that, delete it
+  afterwards: `gh api --method DELETE repos/<owner>/<repo>/git/refs/heads/<branch>`. With stacked
+  pull requests, first move the base of the follow-up pull request to `main`, or deleting the
+  branch closes it.
+- Before you say "ready to merge", read `gh pr view <n> --json state` again. The maintainer often
+  merges as soon as CI is green, without a word.
+
+### What only the maintainer does
+
+Ask the maintainer, and give them the finished command, for any of these:
+
+- closing a pull request or an issue (also a Renovate pull request: Renovate closes outdated ones
+  by itself),
+- cancelling a run on GitHub,
+- deleting a branch whose pull request is not merged,
+- a release, a tag, a deployment to Maven Central or npm, and setting npm dist-tags,
+- changing the stop list or an entry of a `DECISIONS.md`.
+
+A question from the maintainer ("why does X wait for me?") is a question, not an order. Answer it,
+then ask whether you should act.
+
+## Renovate and the stop list
+
+- `STOP-LIST.md` in `vanillabp/ops` is the one list of versions we do not take yet. Read it there,
+  do not copy it. A listed version is not merged, neither directly nor indirectly: an update whose
+  new version needs a blocked version (in its POM, its BOM or its release notes) or belongs to the
+  release train of one is blocked too. A blocked pull request stays open with a comment that names
+  the entry.
+- Renovate merges by itself what the preset `vanillabp/renovate-config` marks for automerge: patch
+  updates, and minors of build plugins, test libraries and GitHub Actions. Nothing else. Why:
+  Renovate builds, but it reads no release notes, so only updates whose break would show as a red
+  build merge without a reader.
+- Patches go in unread; minors are checked by a worker or the maintainer. Any other minor or
+  major update waits for that check, Spring Boot, Quarkus and the BPMS included:
+  1. The build and all tests must pass.
+  2. Then read the release notes and the diff, and look for what the code should change too:
+     deprecations, new defaults, renamed keys, new options. Make those changes in the same pull
+     request, or in a fix pull request on `main` if Renovate keeps the branch.
+  3. Write the assessment into a comment on the pull request.
+  4. Merge when nothing is left. A breaking change, a new required configuration or a change a
+     user would notice goes to the maintainer instead.
+
+  Build plugins, test libraries and build tools need step 2 only for deprecations.
+- A Renovate pull request for our own package which the maintainer already published (for
+  example `@vanillabp/bc-module-host`) is merged as soon as it is green.
+- A client update which brings new options offers them as adapter keys in the same pull request,
+  and Camunda 8 client updates follow their own steps. See the skills `vanillabp-adapter-building`
+  and `vanillabp-camunda8`.
+- A red Renovate pull request: re-run it once only for an infrastructure error, see
+  [Red builds first](#red-builds-first). For a real failure, fix the repository in a separate pull
+  request on `main`. Never push to the Renovate branch. Why: Renovate stops maintaining a branch
+  somebody else pushed to. Once the fix is merged, Renovate rebases its pull request by itself.
+- In the forks, Renovate pull requests are not fixed. The next sync from `camunda7-adapter` brings
+  the update.
+- Details about Renovate and reading its runs: skill `vanillabp-ci-and-github`. The whole
+  playbook: `OPERATIONS.md` in `vanillabp/ops`.
 
 ## Scope of a change
 
@@ -192,7 +300,16 @@ The hook `.claude/hooks/no-unbounded-wait.sh` rejects a `while`/`until` loop wit
 
 - A red `main` or nightly run goes before new work, even if only a flaky test or a 429 from Maven
   Central caused it. Why: people who see a red badge do not tell a test problem from a code problem.
+- Look at the nightly runs first when a working day starts, and report what is red. The names of
+  the nightly workflows are in the skill `vanillabp-ci-and-github`.
 - Make a flaky test robust; do not retry it.
+- After a 429 from Maven Central, never re-run at once. Wait at least 30 minutes, then re-run once.
+  Why: requests during the block make it longer, up to a day.
+- Re-runs happen one at a time across all repositories: start one, wait for its end, then the next.
+  Why: Maven Central counts per runner address, so parallel re-runs bring the next 429.
+- Periodic and automatic builds (nightly builds, freshness checks, syncs) run at night and one at a
+  time across all repositories. The next one starts only when no run is queued or running in any
+  repository. Builds of pull requests during the day are coordinated by whoever does the work.
 
 ## Clean up
 
@@ -238,3 +355,21 @@ The hook `.claude/hooks/no-unbounded-wait.sh` rejects a `while`/`until` loop wit
 - `.claude/memory-seed/` holds lessons from past incidents as a start memory for new workspaces.
 - Every change that alters a rule also updates this file, the skills and the memory seed in this
   repository, in the same pull request.
+
+### What a session learns goes into this repository
+
+Whenever a session learns or changes a rule, a decision or a lesson, it puts it into this
+repository in the same piece of work, not only into a local memory. Why: sessions which run
+unattended (for example in the GitHub workflows of `vanillabp/ops`) read only this repository:
+`CLAUDE.md`, this file, the skills and the memory seed. A rule which lives only in somebody's
+local memory is unknown there, and a question which was settled once comes back unsettled.
+
+- A rule which every session needs goes into this file.
+- Topic knowledge goes into the matching `vanillabp-*` skill.
+- A lesson which reads best as a short story of an incident goes into `.claude/memory-seed/`, in
+  the format its `README.md` describes, with a line in its `MEMORY.md`.
+
+Open the pull request here in the same turn as the work which taught the lesson. This repository is
+public, so internal or private content stays out: no customer or company internals, no support
+ticket numbers, no email addresses, no names of people (write "the maintainer"), no dated
+hand-over notes, and nothing which only a reader of a private folder could check.

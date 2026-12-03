@@ -1,6 +1,6 @@
 ---
 name: vanillabp-docs-and-wikis
-description: How to write and change VanillaBP user documentation and the GitHub wikis of the vanillabp repositories - page structure, table of contents, titles and diagrams, how versions are written (2.0 in text, 2.0.0 in coordinates, which product versions the docs name before the release), and how to work with wiki branches (push at once, one worktree per worker, resolving conflicts in the same section, cherry-picking onto master). Use whenever you write or review a wiki page, a README for users, a skill text or a pull request text that names versions, and whenever you commit to a `<repo>.wiki` clone.
+description: How to write and change VanillaBP user documentation and the GitHub wikis of the vanillabp repositories - page structure, table of contents, titles and diagrams, how versions are written (2.0 in text, 2.0.0 in coordinates, which product versions the docs name before the release), what `UPGRADE.md` holds and how to write about version 1 and the upgrade target, and how to work with wiki branches (push at once, one worktree per worker, resolving conflicts in the same section, cherry-picking onto master). Use whenever you write or review a wiki page, a README for users, a skill text or a pull request text that names versions, and whenever you commit to a `<repo>.wiki` clone.
 ---
 
 # Docs and wikis
@@ -58,11 +58,31 @@ Until the releases are out, every text (wikis, READMEs, skills, `AGENTS.md`, pul
 upgrade notes) names **Business Cockpit 1.0** (`1.0.0`) and **VanillaBP 2.0**. This holds even
 when the POM of the cockpit still says `0.9.0-SNAPSHOT`. Before the release, write "until 1.0.0
 is released, build the snapshot of `main`", not "0.9.0-SNAPSHOT". The cockpit 1.0 is released
-together with VanillaBP 2.0. Its migration starts from 0.4.3.
+together with VanillaBP 2.0. Its migration starts from 0.4.x.
 
 **Why.** An agent once derived "at least 0.9.0" from the POM and wrote it into a user text.
 
 **Check:** search your text for `0\.9` before you commit.
+
+### Writing about version 1 and the upgrade
+
+- `UPGRADE.md` guides the move from version 1 to the 2.0 release. It is no change log. A change
+  which only separates two snapshots gets no entry there, even if somebody may have built against
+  the older snapshot; it belongs in the text of the pull request. Ask before every entry: does a
+  version-1 application notice this? The user skill `vanillabp-upgrade-v1-to-v2` in
+  `vanillabp/skills` follows the same rule.
+- Version 1 ran on Spring Boot only. So texts about what is left over from version 1 (old keys,
+  old artifacts, old behaviour) describe Spring Boot only. Quarkus appears there only as a target.
+- The upgrade from version 1 to 2.0 targets Spring Boot 4.1, also now that 4.2 exists (4.2 is on
+  the stop list in `vanillabp/ops`). A project below 4.1 first moves to Spring Boot 4.1 together
+  with the last version-1 releases, so the changes of Spring Boot 4 and of VanillaBP 2 do not land
+  in the same step. The wiki page `Migrating-from-version-1` (section about the runtime) and the
+  user skill name those releases. When Renovate raises Spring Boot somewhere, do not move this
+  target along.
+
+**Why.** Writing down every step between snapshots makes the reader follow the team's learning
+instead of their own upgrade. And a migration page once warned about an old key "on Quarkus", a
+case nobody can have.
 
 ## 3. Wiki branches
 

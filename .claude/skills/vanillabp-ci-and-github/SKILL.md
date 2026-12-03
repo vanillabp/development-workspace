@@ -37,8 +37,9 @@ A merge script first waits until at least one check line exists, then merges onl
 is `pass` or `skipping`. Before you merge by hand, look at `gh run list -R <repo> --branch <branch>`
 for the head SHA.
 
-After a new push to an open pull request, cancel the run of the old head if its workflow does not
-do that itself. Otherwise two full builds run side by side.
+After a new push to an open pull request, the run of the old head may go on next to the new one,
+if its workflow does not cancel it itself. Then two full builds run side by side. Cancelling a run
+is the maintainer's decision, so name the old run to them instead of cancelling it.
 
 ## Finding the run on `main` after a merge
 
@@ -104,7 +105,10 @@ per outgoing IP address, so all users of a GitHub runner share it. Requests duri
 it longer, up to a day, and repeated bursts up to 30 days. The resolver of Maven 3.9 does not wait
 at all when `Retry-After` is longer than its maximum interval (600 seconds by default).
 
-- Never answer a 429 with a re-run. Make fewer requests instead of more attempts.
+- Never re-run right after a 429. Wait at least 30 minutes, then re-run once. Make fewer requests
+  instead of more attempts.
+- Re-run one run at a time across all repositories, also after a wave of Renovate pull requests:
+  start one, wait for its end, then start the next. Several re-runs at once bring the next 429.
 - The blueprints repository sets in `.github/maven/settings.xml` that the resolver waits out the
   block once (`aether.connector.http.retryHandler.*`, at most two repeats, at most 35 minutes). Its
   repository filters ask each remote repository only for the group ids listed for it.
@@ -138,8 +142,8 @@ running at once, the cache of a running build gets evicted. Its matrix jobs then
 cache, fetch the rest from Maven Central, and fail with `Failed to resolve` or 429. That looks
 like a problem of Maven Central, but it is not.
 
-- Run at most two blueprint pull-request builds at the same time. Leave review pull requests that
-  will not be merged soon without a run, or cancel their run.
+- Run at most two blueprint pull-request builds at the same time. Do not push review pull requests
+  that will not be merged soon, and ask the maintainer to cancel a run which only takes the cache.
 - On `Failed to resolve` in the matrix, first check which cache the job got: the warning "The
   Maven cache of this run is gone", or "Cache hit for restore-key" in the cache step.
 
@@ -165,20 +169,33 @@ A workflow which opens no issue fails silently, so check it yourself. A red nigh
 outage of Maven Central or the network. Re-run such runs one after another
 (`gh workflow run "<name>" -R <repo>`), not all at once.
 
+Periodic builds run at night and one at a time across all repositories, so the day stays free for
+the builds of feature work and the runs do not share the limits of Maven Central. The next one
+starts only when no run is queued or running in any repository. `OPERATIONS.md` in `vanillabp/ops`
+describes the scheduler which does this.
+
 ## Renovate
 
-The shared preset is `vanillabp/renovate-config`. Its `README.md` says what merges itself:
+The shared preset is `vanillabp/renovate-config`. The rules for merging (what is blocked by the
+stop list, what Renovate merges, what a worker merges after reading the release notes, how a red
+Renovate pull request is fixed) are in `AGENTS.md`, section "Renovate and the stop list". In short:
 
-- every patch, the BPMS, Spring Boot and Quarkus included,
-- tools and test libraries (JUnit, Mockito, Testcontainers, Maven plugins, Spotless, JaCoCo,
-  Lombok) also for a minor,
-- GitHub Actions for a minor, a patch and a digest.
+- Renovate merges patch updates by itself, the BPMS, Spring Boot and Quarkus included, and the
+  minors of build plugins, test libraries and GitHub Actions, as the preset marks them.
+- Patches go in unread; every other minor or major is checked by a worker or the maintainer: build
+  and tests green, then the release notes read for code to change (deprecations, new defaults,
+  renamed keys, new options), the assessment written into a comment, then merged. A breaking
+  change, new required configuration or visible change in behaviour goes to the maintainer.
+- A minor of a client or engine (Camunda 7, Camunda 8, Operaton, CIB seven, the Process Engine
+  API) or of Spring Boot or Quarkus is never set to `automerge: true`. When somebody says "an
+  upgrade merges on a green build", patches are meant. A minor automerge for two engines was once
+  switched on because of exactly this misunderstanding, and had to be taken back.
+- A red Renovate pull request is fixed by a separate pull request on `main`, never by a push to the
+  Renovate branch: Renovate stops maintaining a branch somebody else pushed to.
 
-A minor or major of a client or engine (Camunda 7, Camunda 8, Operaton, CIB seven, the Process
-Engine API) and a minor of Spring Boot or Quarkus never merge themselves. Renovate proposes them,
-and a person decides. Do not set `automerge: true` for such updates. When somebody says "an upgrade
-merges on a green build", patches are meant. A minor automerge for two engines was once switched
-on because of exactly this misunderstanding, and had to be taken back.
+An update which waits for its age (the preset proposes a release once it is a few days old) shows
+on the Dependency Dashboard under "Pending Status Checks". That heading reads like a running build.
+It is not: the pull request comes once the release is old enough.
 
 ## Pushing into a wiki from a workflow
 
