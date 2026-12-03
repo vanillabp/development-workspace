@@ -229,10 +229,9 @@ then ask whether you should act.
   updates, and minors of build plugins, test libraries and GitHub Actions. Nothing else. Why:
   Renovate builds, but it reads no release notes, so only updates whose break would show as a red
   build merge without a reader.
-- Any other minor or major update waits for a worker who reads the release notes and the diff and writes
-  the assessment into a comment. When the build is green, the worker merges a Maven or npm build
-  plugin, a test library or a build tool (such as the JDK distribution or a GitHub action). Any
-  other update, mostly a runtime dependency, is merged only when it has no breaking change, needs
+- Any other minor or major update waits for a worker who reads the release notes and the diff and
+  writes the assessment into a comment. When the build is green, the worker merges a Maven or npm
+  build plugin, a test library or a build tool (such as the JDK distribution). Any other update, mostly a runtime dependency, is merged only when it has no breaking change, needs
   no new configuration and changes nothing a user would notice. Otherwise ask the maintainer. A
   minor of Spring Boot or Quarkus moves the platform line the READMEs name, so it is a decision of
   the maintainer.
