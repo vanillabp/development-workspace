@@ -1,6 +1,7 @@
 # Memory Index
 
 ## Lessons from incidents
+- [A question is not an order](a-question-is-not-an-order.md): "why does X wait for me?" asks for an answer, not for the merge
 - [A rename waits for the consumer's branch](a-rename-waits-for-the-consumers-branch.md): an announcement holds nothing back
 - [A test which does not know the clock](a-test-which-does-not-know-the-clock.md): red only at night, check the time windows first
 - [Background commands need a script file](background-commands-need-a-script-file.md): `nohup bash -c` stops after the first command
