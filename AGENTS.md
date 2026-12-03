@@ -17,17 +17,48 @@ The workspace holds the active VanillaBP repositories as git submodules (see `.g
 - Most repositories have a GitHub wiki, checked out as `<repo>.wiki`.
 
 Old versions (1.x) of the adapters lived in the Camunda Community Hub. Now the repositories of the
-`vanillabp` organisation are the ones that count.
+`vanillabp` organisation are the ones that count. "BC" in issues and messages means Business
+Cockpit.
+
+Three repositories follow other rules:
+
+- `business-cockpit-angular-ui` is legacy. Read it as a reference for old code, but change nothing
+  there, not even for a red `main`. Leave it out of changes across all repositories, such as a
+  Node upgrade.
+- `process-engine-api-adapter` was not released with 2.0, because of the open gaps in its
+  `GAPS.md`. Its snapshots are still published: the Business Cockpit and the Hazelcast cache use
+  them.
+- `spring-boot-support` is the 1.x line. 1.x users may still need fixes, so keep its release
+  workflow working, keep it on `io.vanillabp:release-parent:1.1.1`, and leave it out of parent
+  raises across all repositories.
+
+The routine work around the repositories (Renovate, reruns, nightly builds, fork syncs, issues of
+users) is described in the repository `vanillabp/ops`. Its `OPERATIONS.md` says what starts a task,
+who does it, and when a human decides. Its `STOP-LIST.md` lists the versions we do not take yet.
 
 ## Where to find work
 
+- A red build on `main` or in a nightly run, see [Red builds first](#red-builds-first).
 - The issues of each repository. Users report bugs and wishes there.
-- The public GitHub projects of the `vanillabp` organisation:
+- The public GitHub projects of the `vanillabp` organisation, one per repository, for example
   [platform](https://github.com/orgs/vanillabp/projects/2),
   [Camunda 7 adapter](https://github.com/orgs/vanillabp/projects/3),
   [Camunda 8 adapter](https://github.com/orgs/vanillabp/projects/4),
   [Process Engine API adapter](https://github.com/orgs/vanillabp/projects/5).
-- A red build on `main` or in a nightly run, see [Red builds first](#red-builds-first).
+  `gh project list --owner vanillabp` lists all of them.
+
+Issues belong to the users. Never open an issue for our own work. A story of our own is a draft
+item in the project of its repository:
+
+- Write it in plain English, with enough context that a newcomer can pick it up. No internal
+  content: no quotes from conversations, no support ticket numbers, no customer names.
+- A story which touches two repositories gets a draft in each project, each linking to the other.
+- The fields are Status (Backlog, Ready, In progress, In review, Done), Size and Priority (P0 is
+  needed for the next release, P1 if there is time, P2 can wait).
+- Set the status to In progress when the work starts, and to Done when the `main` run after the
+  merge is green. Why: whoever reads the project sees what runs and what only waits.
+- A finding on the way becomes a new story in the project, not extra work inside the current
+  change. Why: a finding that lives only in a report or a chat is lost for planning.
 
 ## How a change runs
 
