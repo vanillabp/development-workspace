@@ -269,3 +269,21 @@ The hook `.claude/hooks/no-unbounded-wait.sh` rejects a `while`/`until` loop wit
 - `.claude/memory-seed/` holds lessons from past incidents as a start memory for new workspaces.
 - Every change that alters a rule also updates this file, the skills and the memory seed in this
   repository, in the same pull request.
+
+### What a session learns goes into this repository
+
+Whenever a session learns or changes a rule, a decision or a lesson, it puts it into this
+repository in the same piece of work, not only into a local memory. Why: sessions which run
+unattended (for example in the GitHub workflows of `vanillabp/ops`) read only this repository:
+`CLAUDE.md`, this file, the skills and the memory seed. A rule which lives only in somebody's
+local memory is unknown there, and a question which was settled once comes back unsettled.
+
+- A rule which every session needs goes into this file.
+- Topic knowledge goes into the matching `vanillabp-*` skill.
+- A lesson which reads best as a short story of an incident goes into `.claude/memory-seed/`, in
+  the format its `README.md` describes, with a line in its `MEMORY.md`.
+
+Open the pull request here in the same turn as the work which taught the lesson. This repository is
+public, so internal or private content stays out: no customer or company internals, no support
+ticket numbers, no email addresses, no names of people (write "the maintainer"), no dated
+hand-over notes, and nothing which only a reader of a private folder could check.
