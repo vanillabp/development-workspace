@@ -225,9 +225,11 @@ then ask whether you should act.
   new version needs a blocked version (in its POM, its BOM or its release notes) or belongs to the
   release train of one is blocked too. A blocked pull request stays open with a comment that names
   the entry.
-- Renovate merges patch updates by itself, and only those. Why: Renovate builds, but it reads no
-  release notes.
-- A minor or major update waits for a worker who reads the release notes and the diff and writes
+- Renovate merges by itself what the preset `vanillabp/renovate-config` marks for automerge: patch
+  updates, and minors of build plugins, test libraries and GitHub Actions. Nothing else. Why:
+  Renovate builds, but it reads no release notes, so only updates whose break would show as a red
+  build merge without a reader.
+- Any other minor or major update waits for a worker who reads the release notes and the diff and writes
   the assessment into a comment. When the build is green, the worker merges a Maven or npm build
   plugin, a test library or a build tool (such as the JDK distribution or a GitHub action). Any
   other update, mostly a runtime dependency, is merged only when it has no breaking change, needs

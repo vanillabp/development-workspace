@@ -180,8 +180,9 @@ The shared preset is `vanillabp/renovate-config`. The rules for merging (what is
 stop list, what Renovate merges, what a worker merges after reading the release notes, how a red
 Renovate pull request is fixed) are in `AGENTS.md`, section "Renovate and the stop list". In short:
 
-- Renovate merges patch updates by itself, the BPMS, Spring Boot and Quarkus included.
-- A minor or major waits for a worker who reads the release notes and the diff. Build plugins, test
+- Renovate merges patch updates by itself, the BPMS, Spring Boot and Quarkus included, and the
+  minors of build plugins, test libraries and GitHub Actions, as the preset marks them.
+- Any other minor or major waits for a worker who reads the release notes and the diff. Build plugins, test
   libraries and build tools merge when green; anything else only without a breaking change, new
   configuration or visible change in behaviour.
 - A minor of a client or engine (Camunda 7, Camunda 8, Operaton, CIB seven, the Process Engine
