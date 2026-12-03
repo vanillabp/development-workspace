@@ -65,7 +65,10 @@ item in the project of its repository:
 This is the default. Work this way without being asked.
 
 1. The main session plans and checks. Sub-agents do the work, one per change, several in parallel
-   when they do not touch the same files.
+   when they do not touch the same files. Give a sub-agent the Opus model for routine work
+   (implementation, builds, tests, experiments), and keep the strongest model for hard debugging,
+   large rewrites and reviews. Why: routine work is done as well, it costs less, and its tool
+   output stays out of the main session.
 2. Each agent works in its own worktree and writes to its own log directory, see
    [Worktrees and agents](#worktrees-and-agents).
 3. Build and test only the area of the change, with its new and its old tests. The full build runs
@@ -76,13 +79,14 @@ This is the default. Work this way without being asked.
 5. Before the pull request, check numbers you add against `main` and open pull requests, see
    [DECISIONS.md](#decisionsmd).
 6. Whoever depends on the change follows in the same change: adapters after the platform snapshot,
-   then blueprints and wikis, see [Scope of a change](#scope-of-a-change).
+   then the Business Cockpit, then blueprints and wikis, see [Scope of a change](#scope-of-a-change).
 7. No agent waits for CI. It pushes and ends its turn. The main session keeps one wait job per pull
    request. Why: this frees the agent at once and saves a wake-up per change.
 8. The `main` run after a merge does not block the next change. Wait for it only when the next work
    needs the published snapshot.
 9. Open one pull request in every repository the change touches, in the order of the dependency
-   chain. Fix what turns red until all is green. Merge only when the maintainer allowed it.
+   chain. Fix what turns red until all is green. Merge only when the maintainer allowed it, or when
+   the rules for Renovate below allow it, see [Merging](#merging).
 10. A change is done when the `main` run after the merge is green. Read its conclusion, see
     [Waiting](#waiting-for-builds-and-ci).
 11. Finish one batch completely before you start the next. You may prepare the next batch while a
@@ -92,7 +96,8 @@ This is the default. Work this way without being asked.
     `workflow` scope. Try it and check with `gh pr view <n> --json state,mergeCommit`. If GitHub
     refuses, give the maintainer one list of such pull requests.
 14. A branch pushed only as a backup must not cost CI. The `push` triggers run on `main` only and
-    the builds run on `pull_request`. If that changes, cancel the run the push started.
+    the builds run on `pull_request`. If that changes, ask the maintainer to cancel the run the push
+   started.
 15. Before you report done: remove the worktree and the branch, check running processes and
     containers, see [Clean up](#clean-up).
 
@@ -149,8 +154,10 @@ This is the default. Work this way without being asked.
 8. Watch the jobs of a matrix one by one and look at a red job at once. The other jobs may run on.
    The same holds for several pull requests: watch each, and start the analysis when the first
    turns red. Why: the Camunda 8 lines take from one to over forty minutes.
-9. Stop a run early when it clearly goes wrong (wrong test selection, a hanging container, an error
-   already in the log). Why: a 40-minute run which fails after two minutes costs the full time.
+9. Stop a local run early when it clearly goes wrong (wrong test selection, a hanging container, an
+   error already in the log). Why: a 40-minute run which fails after two minutes costs the full
+   time. A run on GitHub is cancelled only by the maintainer, so tell them what you saw and which run
+   it is, see [What only the maintainer does](#what-only-the-maintainer-does).
 
 The hook `.claude/hooks/no-unbounded-wait.sh` rejects a `while`/`until` loop with `sleep` and without
 `timeout`. The hook is the safety net, not the rule. More on reading checks: skill
@@ -159,23 +166,57 @@ The hook `.claude/hooks/no-unbounded-wait.sh` rejects a `while`/`until` loop wit
 ## Pull requests and order across repositories
 
 - Every change goes on its own branch and through a pull request to `main`, in every repository,
-  `blueprints` included. Never push to `main` directly.
-- Delete the branch when you merge (`gh pr merge <n> --delete-branch`). With stacked pull requests,
-  first move the base of the follow-up pull request to `main`, or deleting the branch closes it.
+  `blueprints` included. Never push to `main` directly, and never force-push.
+- Open pull requests in the organisations `vanillabp` and `vanillabp-blueprints` without asking.
 - GitHub wikis have no pull requests. See skill `vanillabp-docs-and-wikis`.
 - Before you push to an existing pull request branch, read `gh pr view <n> --json state`. If it is
   merged, start a new branch from `origin/main`, cherry-pick the commit and open a new pull request.
   Why: a push to a merged branch still starts a green CI run and looks like success, but the commit
   never reaches `main`.
-- Order across repositories: platform first, merge, wait for the snapshot, then the adapters, then
-  the blueprints. Prepare and push the adapter commits, but hold back the pull request (or open it as
-  a draft) and say what it waits for. Why: adapter CI reads the published snapshot and turns red
-  against the old one, although the code is right.
+- Order across repositories: platform, adapters, Business Cockpit, blueprints. Each stage merges
+  only after the snapshots of the stage before are published. Prepare and push the commits of the
+  next stage, but hold back its pull request (or open it as a draft) and say what it waits for.
+  Why: CI of the next stage reads the published snapshot and turns red against the old one,
+  although the code is right.
+- The forks `operaton-adapter` and `cibseven-adapter`, and their counterparts
+  `business-cockpit-operaton-adapter` and `business-cockpit-cibseven-adapter`, take Camunda 7 code
+  and dependency updates only through their sync script `bin/sync-from-camunda7.sh`, never by a
+  change by hand. A sync pull request is merged with a merge commit. Its run may wait at
+  `action_required` until somebody approves it. Details: skill `vanillabp-adapter-building`,
+  section "How a Camunda 7 change reaches the forks".
 - A rename in the SPI or in `test-utils` is merged only when the follow-up branches of all
   consumers exist and are confirmed. An announcement holds nothing up. Why: until the snapshot is
   published, everything looks green; after it, every consumer is red. Check a published snapshot
   with `unzip -l` on the jar. If you must build locally in between, adapt the consumer only in your
   worktree and keep that out of your commit.
+
+### Merging
+
+- Merge with a merge commit, never squash or rebase: `gh pr merge <n> --merge --delete-branch`.
+  Why: each change stays visible as one unit in the history, and the fork syncs depend on the
+  merge base which a merge commit keeps.
+- One merge per repository at a time. The next merge waits for the green `main` run of the previous
+  one, found by its merge commit (skill `vanillabp-ci-and-github`).
+- Delete the head branch of a merged pull request. If one was merged without that, delete it
+  afterwards: `gh api --method DELETE repos/<owner>/<repo>/git/refs/heads/<branch>`. With stacked
+  pull requests, first move the base of the follow-up pull request to `main`, or deleting the
+  branch closes it.
+- Before you say "ready to merge", read `gh pr view <n> --json state` again. The maintainer often
+  merges as soon as CI is green, without a word.
+
+### What only the maintainer does
+
+Ask the maintainer, and give them the finished command, for any of these:
+
+- closing a pull request or an issue (also a Renovate pull request: Renovate closes outdated ones
+  by itself),
+- cancelling a run on GitHub,
+- deleting a branch whose pull request is not merged,
+- a release, a tag, a deployment to Maven Central or npm, and setting npm dist-tags,
+- changing the stop list or an entry of a `DECISIONS.md`.
+
+A question from the maintainer ("why does X wait for me?") is a question, not an order. Answer it,
+then ask whether you should act.
 
 ## Scope of a change
 

@@ -37,8 +37,9 @@ A merge script first waits until at least one check line exists, then merges onl
 is `pass` or `skipping`. Before you merge by hand, look at `gh run list -R <repo> --branch <branch>`
 for the head SHA.
 
-After a new push to an open pull request, cancel the run of the old head if its workflow does not
-do that itself. Otherwise two full builds run side by side.
+After a new push to an open pull request, the run of the old head may go on next to the new one,
+if its workflow does not cancel it itself. Then two full builds run side by side. Cancelling a run
+is the maintainer's decision, so name the old run to them instead of cancelling it.
 
 ## Finding the run on `main` after a merge
 
@@ -138,8 +139,8 @@ running at once, the cache of a running build gets evicted. Its matrix jobs then
 cache, fetch the rest from Maven Central, and fail with `Failed to resolve` or 429. That looks
 like a problem of Maven Central, but it is not.
 
-- Run at most two blueprint pull-request builds at the same time. Leave review pull requests that
-  will not be merged soon without a run, or cancel their run.
+- Run at most two blueprint pull-request builds at the same time. Do not push review pull requests
+  that will not be merged soon, and ask the maintainer to cancel a run which only takes the cache.
 - On `Failed to resolve` in the matrix, first check which cache the job got: the warning "The
   Maven cache of this run is gone", or "Cache hit for restore-key" in the cache step.
 
