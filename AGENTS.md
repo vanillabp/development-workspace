@@ -218,6 +218,36 @@ Ask the maintainer, and give them the finished command, for any of these:
 A question from the maintainer ("why does X wait for me?") is a question, not an order. Answer it,
 then ask whether you should act.
 
+## Renovate and the stop list
+
+- `STOP-LIST.md` in `vanillabp/ops` is the one list of versions we do not take yet. Read it there,
+  do not copy it. A listed version is not merged, neither directly nor indirectly: an update whose
+  new version needs a blocked version (in its POM, its BOM or its release notes) or belongs to the
+  release train of one is blocked too. A blocked pull request stays open with a comment that names
+  the entry.
+- Renovate merges patch updates by itself, and only those. Why: Renovate builds, but it reads no
+  release notes.
+- A minor or major update waits for a worker who reads the release notes and the diff and writes
+  the assessment into a comment. When the build is green, the worker merges a Maven or npm build
+  plugin, a test library or a build tool (such as the JDK distribution or a GitHub action). Any
+  other update, mostly a runtime dependency, is merged only when it has no breaking change, needs
+  no new configuration and changes nothing a user would notice. Otherwise ask the maintainer. A
+  minor of Spring Boot or Quarkus moves the platform line the READMEs name, so it is a decision of
+  the maintainer.
+- A Renovate pull request for our own package which the maintainer already published (for
+  example `@vanillabp/bc-module-host`) is merged as soon as it is green.
+- A client update which brings new options offers them as adapter keys in the same pull request,
+  and Camunda 8 client updates follow their own steps. See the skills `vanillabp-adapter-building`
+  and `vanillabp-camunda8`.
+- A red Renovate pull request: re-run it once only for an infrastructure error, see
+  [Red builds first](#red-builds-first). For a real failure, fix the repository in a separate pull
+  request on `main`. Never push to the Renovate branch. Why: Renovate stops maintaining a branch
+  somebody else pushed to. Once the fix is merged, Renovate rebases its pull request by itself.
+- In the forks, Renovate pull requests are not fixed. The next sync from `camunda7-adapter` brings
+  the update.
+- Details about Renovate and reading its runs: skill `vanillabp-ci-and-github`. The whole
+  playbook: `OPERATIONS.md` in `vanillabp/ops`.
+
 ## Scope of a change
 
 - A change of the SPI or of behaviour also updates `blueprints`, `AGENTS.md`, `README.md` and the
@@ -264,7 +294,16 @@ then ask whether you should act.
 
 - A red `main` or nightly run goes before new work, even if only a flaky test or a 429 from Maven
   Central caused it. Why: people who see a red badge do not tell a test problem from a code problem.
+- Look at the nightly runs first when a working day starts, and report what is red. The names of
+  the nightly workflows are in the skill `vanillabp-ci-and-github`.
 - Make a flaky test robust; do not retry it.
+- After a 429 from Maven Central, never re-run at once. Wait at least 30 minutes, then re-run once.
+  Why: requests during the block make it longer, up to a day.
+- Re-runs happen one at a time across all repositories: start one, wait for its end, then the next.
+  Why: Maven Central counts per runner address, so parallel re-runs bring the next 429.
+- Periodic and automatic builds (nightly builds, freshness checks, syncs) run at night and one at a
+  time across all repositories. The next one starts only when no run is queued or running in any
+  repository. Builds of pull requests during the day are coordinated by whoever does the work.
 
 ## Clean up
 
