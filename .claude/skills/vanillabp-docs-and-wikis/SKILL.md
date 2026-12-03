@@ -58,7 +58,7 @@ Until the releases are out, every text (wikis, READMEs, skills, `AGENTS.md`, pul
 upgrade notes) names **Business Cockpit 1.0** (`1.0.0`) and **VanillaBP 2.0**. This holds even
 when the POM of the cockpit still says `0.9.0-SNAPSHOT`. Before the release, write "until 1.0.0
 is released, build the snapshot of `main`", not "0.9.0-SNAPSHOT". The cockpit 1.0 is released
-together with VanillaBP 2.0. Its migration starts from 0.4.3.
+together with VanillaBP 2.0. Its migration starts from the last 0.4.x release.
 
 **Why.** An agent once derived "at least 0.9.0" from the POM and wrote it into a user text.
 

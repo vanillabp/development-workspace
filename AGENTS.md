@@ -229,12 +229,17 @@ then ask whether you should act.
   updates, and minors of build plugins, test libraries and GitHub Actions. Nothing else. Why:
   Renovate builds, but it reads no release notes, so only updates whose break would show as a red
   build merge without a reader.
-- Any other minor or major update waits for a worker who reads the release notes and the diff and
-  writes the assessment into a comment. When the build is green, the worker merges a Maven or npm
-  build plugin, a test library or a build tool (such as the JDK distribution). Any other update, mostly a runtime dependency, is merged only when it has no breaking change, needs
-  no new configuration and changes nothing a user would notice. Otherwise ask the maintainer. A
-  minor of Spring Boot or Quarkus moves the platform line the READMEs name, so it is a decision of
-  the maintainer.
+- Patches go in unread; minors are checked by a worker or the maintainer. Any other minor or
+  major update waits for that check, Spring Boot, Quarkus and the BPMS included:
+  1. The build and all tests must pass.
+  2. Then read the release notes and the diff, and look for what the code should change too:
+     deprecations, new defaults, renamed keys, new options. Make those changes in the same pull
+     request, or in a fix pull request on `main` if Renovate keeps the branch.
+  3. Write the assessment into a comment on the pull request.
+  4. Merge when nothing is left. A breaking change, a new required configuration or a change a
+     user would notice goes to the maintainer instead.
+
+  Build plugins, test libraries and build tools need step 2 only for deprecations.
 - A Renovate pull request for our own package which the maintainer already published (for
   example `@vanillabp/bc-module-host`) is merged as soon as it is green.
 - A client update which brings new options offers them as adapter keys in the same pull request,

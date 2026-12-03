@@ -182,9 +182,10 @@ Renovate pull request is fixed) are in `AGENTS.md`, section "Renovate and the st
 
 - Renovate merges patch updates by itself, the BPMS, Spring Boot and Quarkus included, and the
   minors of build plugins, test libraries and GitHub Actions, as the preset marks them.
-- Any other minor or major waits for a worker who reads the release notes and the diff. Build plugins, test
-  libraries and build tools merge when green; anything else only without a breaking change, new
-  configuration or visible change in behaviour.
+- Patches go in unread; every other minor or major is checked by a worker or the maintainer: build
+  and tests green, then the release notes read for code to change (deprecations, new defaults,
+  renamed keys, new options), the assessment written into a comment, then merged. A breaking
+  change, new required configuration or visible change in behaviour goes to the maintainer.
 - A minor of a client or engine (Camunda 7, Camunda 8, Operaton, CIB seven, the Process Engine
   API) or of Spring Boot or Quarkus is never set to `automerge: true`. When somebody says "an
   upgrade merges on a green build", patches are meant. A minor automerge for two engines was once
