@@ -1,6 +1,6 @@
 ---
 name: vanillabp-business-cockpit
-description: Contributor rules for the VanillaBP Business Cockpit repositories (vanillabp/business-cockpit and the business-cockpit-*-adapter extensions) - delivered MongoDB changesets are append-only, a report to the cockpit is built at the event and not at dispatch, the module kit is only the minimum UI contract, which of the two public cockpit skills does what, the Spring MVC 7 order of RouterFunctionMapping, and how the table of security audits is kept. Use before changing cockpit server code, a cockpit extension, the module kit or one of the cockpit skills.
+description: Contributor rules for the VanillaBP Business Cockpit repositories (vanillabp/business-cockpit and the business-cockpit-*-adapter extensions) - delivered MongoDB changesets are append-only, a report to the cockpit is built at the event and not at dispatch, the module kit is only the minimum UI contract, which of the two public cockpit skills does what, the Spring MVC 7 order of RouterFunctionMapping, how the table of security audits is kept, who publishes the npm packages, and the version numbers of the cockpit. Use before changing cockpit server code, a cockpit extension, the module kit or one of the cockpit skills.
 ---
 
 # Business Cockpit: contributor view
@@ -66,6 +66,14 @@ shows `all`.
 **Why.** The kit exists so that the Business Cockpit blueprints work without a generated
 cockpit. The test UIs in React, Angular and Vue are not delivered.
 
+### Publishing the npm packages
+
+`@vanillabp/bc-module-kit` and `@vanillabp/bc-module-host` are published from
+`vanillabp/business-cockpit-module-kit` (`publish.yaml`) by trusted publishing. The maintainer
+approves every version. Dist-tags (`npm dist-tag add <package>@<version> latest`) are set only by
+the maintainer, outside the dev container, because no npm token exists inside. Give them the
+finished command; do not try it yourself first.
+
 ## 4. Two public cockpit skills, two jobs
 
 | Skill | Where | Job |
@@ -104,3 +112,11 @@ on purpose is entered as "accepted" with a link to its decision, one which nobod
 **Why.** Readers see at a glance that every finding was handled and where. The table, the page and
 the commit messages name no details of a finding, because the repository is public and a fix may
 not be released yet. Use the same pattern when another repository gets audited.
+
+## 7. Version numbers
+
+The released line is 0.4.x (reactive, WebFlux). The next release is 1.0.0, the first one on Spring
+MVC with virtual threads and on VanillaBP 2. There is no 0.8.0: it was planned and never released.
+The numbers 0.5 to 0.7 stay free on purpose, as a reserve for late fixes of the 0.4.x line. Do
+not "tidy up" the gap and do not propose 0.5.0. Upgrade notes measure against the last 0.4.x
+release.
