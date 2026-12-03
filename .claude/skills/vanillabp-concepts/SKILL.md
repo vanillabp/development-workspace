@@ -374,7 +374,9 @@ workspace:
   2.0; `adapter-platform-integration` (module `vanillabp-spring-boot-support`) replaces it. 1.x
   users may still need bug fixes, so it is not switched off: keep its release workflow working
   (Maven 3.9, current actions) when a change touches the workflows of all repositories anyway.
-  It gets no Spotless, unlike every other repository.
+  It gets no Spotless, unlike every other repository, and it stays on
+  `io.vanillabp:release-parent:1.1.1`: leave it out when the parent is raised across all
+  repositories.
 
 ## Where things live
 
