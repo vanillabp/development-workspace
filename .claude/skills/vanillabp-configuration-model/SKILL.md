@@ -152,13 +152,31 @@ application, at a workflow module and in an adapter section as well, but only so
 line written there ends the startup with a message saying where it belongs, instead of
 leaving somebody believing the permission was given (decision 66).
 
+## Settings of the engine get keys, and their defaults stay on the VanillaBP path
+
+Two rules of the maintainer for every setting of an engine which an adapter builds itself
+(Camunda 7 and its forks):
+
+- A setting gets a key of the adapter unless a technical reason speaks against it. "The
+  adapter is built and tested with the defaults of the engine" is test effort, not a
+  technical reason. Using a BPMS with VanillaBP should be pleasant, and a
+  `ProcessEnginePlugin` is the way out only where a key cannot work. In
+  `client-configuration-inventory.yml` such a setting is `supported` or `open`, not
+  `not-supported`.
+- A default never leaves the VanillaBP path. Whatever VanillaBP itself does not use
+  (scripts, shell or mail tasks, expressions which reach the services of the engine, query
+  expressions without the web applications module, and similar) is closed by default. An
+  application which wants it says so with a key. Leaving the VanillaBP path is a conscious
+  decision, written down as a property, never a default somebody did not notice.
+
 ## Checklist when adding an adapter-specific property
 
 1. Is it global to the adapter instance, or scope-specific (module/workflow/task)? If
    scope-specific, make it resolvable at all applicable levels, most specific wins.
 2. Put it under `vanillabp.adapters.<id>.*` (base) — never a parallel namespace.
-3. Validate it at startup with a guiding message (see `vanillabp-config-validation`).
-4. Both platforms: Spring binding + Quarkus runtime config.
+3. Choose a default on the VanillaBP path; anything beyond it needs the key (see above).
+4. Validate it at startup with a guiding message (see `vanillabp-config-validation`).
+5. Both platforms: Spring binding + Quarkus runtime config.
 
 Related: `vanillabp-adapter-building` (adapter wiring, id vs. type),
 `vanillabp-config-validation` (when to validate + message UX), `vanillabp-concepts`
