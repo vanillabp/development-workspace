@@ -240,6 +240,18 @@ then ask whether you should act.
      user would notice goes to the maintainer instead.
 
   Build plugins, test libraries and build tools need step 2 only for deprecations.
+- Versions belong to the platform BOM. What the Spring Boot or Quarkus BOM manages, or what their
+  starters and extensions bring along, gets no version property and no pin of our own. Renovate
+  raises only the BOM. A Spring Boot module imports only the Spring Boot BOM, a Quarkus module only
+  the Quarkus BOM. A pin of our own is the exception: neither BOM manages the library, a security
+  fix is needed before the BOM has it, or a BOM brings a broken version. Its comment, right at the
+  pin, gives the reason and the condition for removing it. Whoever takes a Spring Boot, Quarkus or
+  BPMS update removes in that update every pin whose condition is met, and also checks the pins
+  without a comment: they name libraries no BOM brings, but a BOM may have taken one on since. Why: the platform has
+  already tested which versions fit it. And with both BOMs in one module, the first import wins:
+  the Quarkus half got the H2 of Spring Boot, older than the one Quarkus needs. Each Maven
+  repository has this as a decision. Details, and what a module shared by both platforms does: skill
+  `vanillabp-maven-builds`.
 - A Renovate pull request for our own package which the maintainer already published (for
   example `@vanillabp/bc-module-host`) is merged as soon as it is green.
 - A client update which brings new options offers them as adapter keys in the same pull request,

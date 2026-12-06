@@ -1,6 +1,6 @@
 ---
 name: vanillabp-maven-builds
-description: Maven traps of the VanillaBP repositories and how to avoid them. Covers the Maven version (3.9, not 3.10), the flags `-am`, test skipping and `clean`, Quarkus tests, Spotless, the Javadoc gate, the shared `~/.m2` with its snapshots, and releases to Maven Central with their monthly limits. Use before you run a local Maven build, when a build fails with an error your change cannot explain (`NoSuchMethodError`, `cannot find symbol` on code that exists on `origin/main`, mass failures of Quarkus tests), and before you plan a release.
+description: Maven traps of the VanillaBP repositories and how to avoid them. Covers the Maven version (3.9, not 3.10), the flags `-am`, test skipping and `clean`, Quarkus tests, Spotless, the Javadoc gate, why versions come from the platform BOM, the shared `~/.m2` with its snapshots, and releases to Maven Central with their monthly limits. Use before you run a local Maven build, when a build fails with an error your change cannot explain (`NoSuchMethodError`, `cannot find symbol` on code that exists on `origin/main`, mass failures of Quarkus tests), and before you plan a release.
 ---
 
 # Maven builds in the VanillaBP repositories
@@ -131,6 +131,39 @@ Two more rules:
   turned red.
 - Spotless merges two block quotes which follow each other directly into one. Before-and-after pairs
   then run into each other, and the build stays green. Put a short line of text between them.
+
+## Versions come from the platform BOM
+
+Every Maven repository which builds on Spring Boot or Quarkus has a decision about this. In short:
+
+- **No pin of what a platform manages.** If the Spring Boot BOM or the Quarkus BOM manages a
+  library, or a starter or an extension brings it along, the repository names no version for it.
+  Renovate raises only the BOM.
+- **One BOM per module.** A Spring Boot module imports the Spring Boot BOM, a Quarkus module the
+  Quarkus BOM, never both. Between two imported BOMs the first one wins for every library they have
+  in common. A root POM which imports both hands that order to every module. That is how the Quarkus
+  half got H2 2.4 from Spring Boot while Quarkus 3.40.2 needs 2.5.
+- **A pin of our own says why and when it goes.** Only three reasons count: neither BOM manages the
+  library, a security fix is needed before the BOM has it, or a BOM brings a broken version. The
+  comment at the pin names the reason and the condition, for example "until Spring Boot manages
+  Nimbus" or "until the Quarkus BOM has 2.5.252 or later". When you take a Spring Boot, Quarkus or
+  BPMS update, read these comments and remove every pin whose condition is now met, in that update.
+  Check the pins without a comment too: they name libraries no BOM brings, but a BOM may have
+  taken one on since.
+- **When the platforms disagree.** An application runs on one platform, so at run time its BOM
+  wins. Platform modules build and test with their own platform's version. A shared module (such as
+  `core`) sets no version of its own, compiles against the older of the two versions and uses only
+  API both have. The tests of each platform module prove it works with that platform's version. If
+  the APIs drift apart, the part which differs moves into the two platform modules.
+
+To find out whether a BOM manages a library, read the BOM of the version the repository uses, not
+the newest one. Spring Boot lists its versions as properties near the top of
+`spring-boot-dependencies-<version>.pom` (for example `h2.version`). The Quarkus BOM writes every
+version inline, so search `quarkus-bom-<version>.pom` for the artifact id. A library which only
+comes along with a starter is missing from such a list: Spring Boot brings Nimbus through
+`spring-security-oauth2-jose` and has no `nimbus` property.
+`mvn dependency:tree -Dincludes=<groupId>:<artifactId>` in the platform module shows which version
+arrives there and through which dependency.
 
 ## The Javadoc gate
 
