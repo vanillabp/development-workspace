@@ -10,8 +10,6 @@ name: Bump submodules
 # Pushing the bump commit back to THIS repo uses the built-in GITHUB_TOKEN.
 
 on:
-  schedule:
-    - cron: "0 4 * * *" # daily 04:00 UTC
   workflow_dispatch: {} # allow manual runs from the Actions tab
 
 # Least-privilege: only write access to this repo's contents (for the push).
