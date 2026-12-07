@@ -152,18 +152,18 @@ like a problem of Maven Central, but it is not.
 Scheduled runs often start hours late. Look at them with
 `gh run list -R <repo> --event schedule --limit 5`, or by name with `--workflow "<name>"`.
 
-| Repository                          | Scheduled workflows                                                                                                                                                           |
-|-------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `vanillabp-blueprints/blueprints`   | "Nightly build" (opens an issue when red), "Build the cockpit applications", "Build the cockpit application with the user interface behind a proxy" (these two open no issue) |
-| `business-cockpit`                  | "Nightly build", "Chain check" (runs last and checks the others)                                                                                                              |
-| `camunda7-adapter`                  | "Nightly against the platform snapshot"                                                                                                                                       |
-| `process-engine-api-adapter`        | "Nightly against the platform snapshot"                                                                                                                                       |
-| `cibseven-adapter`                  | "Nightly against the platform snapshot", "Nightly against the next CIB seven", "Sync from the Camunda 7 adapter"                                                              |
-| `operaton-adapter`                  | "Nightly against the platform snapshot", "Nightly against the next Operaton"                                                                                                  |
-| `camunda8-adapter`                  | "Release lines"                                                                                                                                                               |
-| `business-cockpit-camunda8-adapter` | "Release lines", "Client API changes"                                                                                                                                         |
-| other `business-cockpit-*-adapter`  | "Nightly build"; the CIB seven one also "Sync from the Camunda 7 extension"                                                                                                   |
-| `adapter-platform-integration`      | "Weekly load run"                                                                                                                                                             |
+| Repository                          | Scheduled workflows                                                                                                                                                                                              |
+|-------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `vanillabp-blueprints/blueprints`   | "Nightly SNAPSHOTs build" (opens an issue when red, through "Nightly issue"), "Build the cockpit applications", "Build the cockpit application with the user interface behind a proxy" (these two open no issue) |
+| `business-cockpit`                  | "Nightly build", "Chain check" (runs last and checks the others)                                                                                                                                                 |
+| `camunda7-adapter`                  | "Nightly against the platform snapshot"                                                                                                                                                                          |
+| `process-engine-api-adapter`        | "Nightly against the platform snapshot"                                                                                                                                                                          |
+| `cibseven-adapter`                  | "Nightly against the platform snapshot", "Nightly against the next CIB seven", "Sync from the Camunda 7 adapter"                                                                                                 |
+| `operaton-adapter`                  | "Nightly against the platform snapshot", "Nightly against the next Operaton"                                                                                                                                     |
+| `camunda8-adapter`                  | "Release lines"                                                                                                                                                                                                  |
+| `business-cockpit-camunda8-adapter` | "Release lines", "Client API changes"                                                                                                                                                                            |
+| other `business-cockpit-*-adapter`  | "Nightly build"; the CIB seven one also "Sync from the Camunda 7 extension"                                                                                                                                      |
+| `adapter-platform-integration`      | "Weekly load run"                                                                                                                                                                                                |
 
 A workflow which opens no issue fails silently, so check it yourself. A red nightly is often an
 outage of Maven Central or the network. Re-run such runs one after another
