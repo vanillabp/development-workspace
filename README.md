@@ -108,10 +108,12 @@ Each repository builds on the one before it:
 4. The adapters `operaton-adapter` and `cibseven-adapter`. Each one needs `spi-for-java`, the
    platform and `camunda7-adapter`, because its module `migration-tests` runs the Camunda 7 adapter
    next to it.
-5. `business-cockpit`. It needs `spi-for-java` and the platform. It also reads
-   `phactum/mongodb-changesets`, which is not part of the workspace. Its build takes the published
-   snapshot, see [Using the published snapshots](#using-the-published-snapshots).
-6. The Business Cockpit adapters `business-cockpit-operaton-adapter` and
+5. `business-cockpit-spi-for-java`, the API a workflow module uses to report to the Business
+   Cockpit. It needs only a release of `spi-for-java`.
+6. `business-cockpit`. It needs `spi-for-java`, the platform and `business-cockpit-spi-for-java`. It
+   also reads `phactum/mongodb-changesets`, which is not part of the workspace. Its build takes the
+   published snapshot, see [Using the published snapshots](#using-the-published-snapshots).
+7. The Business Cockpit adapters `business-cockpit-operaton-adapter` and
    `business-cockpit-cibseven-adapter`. Each one needs `business-cockpit`, the adapter of its BPMS
    and `camunda7-adapter`.
 
@@ -260,6 +262,8 @@ need the Camunda 7 adapter, too. The `CONTRIBUTING.md` of each one says how.
 | `cibseven-adapter` | `vanillabp/cibseven-adapter` | vanillabp |
 | `cibseven-adapter.wiki` | `vanillabp/cibseven-adapter.wiki` | vanillabp |
 | `business-cockpit` | `vanillabp/business-cockpit` | vanillabp |
+| `business-cockpit-spi-for-java` | `vanillabp/business-cockpit-spi-for-java` | vanillabp |
+| `business-cockpit-spi-for-java.wiki` | `vanillabp/business-cockpit-spi-for-java.wiki` | vanillabp |
 | `business-cockpit.wiki` | `vanillabp/business-cockpit.wiki` | vanillabp |
 | `business-cockpit-operaton-adapter` | `vanillabp/business-cockpit-operaton-adapter` | vanillabp |
 | `business-cockpit-operaton-adapter.wiki` | `vanillabp/business-cockpit-operaton-adapter.wiki` | vanillabp |
