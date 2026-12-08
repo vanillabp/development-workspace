@@ -79,10 +79,18 @@ finished command; do not try it yourself first.
 | Skill | Where | Job |
 |-------|-------|-----|
 | `business-cockpit` | `vanillabp/skills` | A map: says the cockpit exists and where the answers are (wiki, cockpit blueprints, the creator skill). Not a manual. |
-| `business-cockpit-creator` | `vanillabp/business-cockpit`, folder `skills/` | Says exactly how to generate a Business Cockpit. Not how a workflow module joins one. |
+| `business-cockpit-creator` | `vanillabp/skills` | Says exactly how to generate a Business Cockpit. Not how a workflow module joins one. |
 
 How a workflow module integrates with the cockpit is shown by the Business Cockpit blueprints and
 the cockpit wiki. Put that content there, not into either skill.
+
+Both skills live in `vanillabp/skills`, not in `vanillabp/business-cockpit`. They change more often
+than the cockpit is released, and that repository has no releases, so `gh skill install` always
+takes the newest state. The field `compatibility` in the front matter names the cockpit version a
+skill is written for, Business Cockpit 1.0 for now. So a change to the GUI API, to the loading of
+module parts or to the types in `vanillabp/business-cockpit` also needs a pull request in
+`vanillabp/skills` for whatever the creator still describes the old way. Nothing in the cockpit
+build fails when the creator goes out of date.
 
 **Why.** Whoever installs the VanillaBP skills should learn that the cockpit exists. Whoever has to
 build a cockpit needs the creator.
