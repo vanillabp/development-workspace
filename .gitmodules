@@ -86,3 +86,11 @@
 	path = business-cockpit
 	url = git@github.com:vanillabp/business-cockpit.git
 	branch = main
+[submodule "business-cockpit-spi-for-java"]
+	path = business-cockpit-spi-for-java
+	url = git@github.com:vanillabp/business-cockpit-spi-for-java.git
+	branch = main
+[submodule "business-cockpit-spi-for-java.wiki"]
+	path = business-cockpit-spi-for-java.wiki
+	url = git@github.com:vanillabp/business-cockpit-spi-for-java.wiki.git
+	branch = master
