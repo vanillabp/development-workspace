@@ -312,8 +312,6 @@ then ask whether you should act.
 
 - A red `main` or nightly run goes before new work, even if only a flaky test or a 429 from Maven
   Central caused it. Why: people who see a red badge do not tell a test problem from a code problem.
-- Look at the nightly runs first when a working day starts, and report what is red. The names of
-  the nightly workflows are in the skill `vanillabp-ci-and-github`.
 - Make a flaky test robust; do not retry it.
 - After a 429 from Maven Central, never re-run at once. Wait at least 30 minutes, then re-run once.
   Why: requests during the block make it longer, up to a day.
