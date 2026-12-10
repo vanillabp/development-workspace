@@ -165,7 +165,7 @@ Scheduled runs often start hours late. Look at them with
 | other `business-cockpit-*-adapter`  | "Nightly build"; the CIB seven one also "Sync from the Camunda 7 extension"                                                                                                                                      |
 | `adapter-platform-integration`      | "Weekly load run"                                                                                                                                                                                                |
 
-A workflow which opens no issue fails silently, so check it yourself. A red nightly is often an
+`vanillabp/ops` watches these runs and starts a worker for a red one. A red nightly is often an
 outage of Maven Central or the network. Re-run such runs one after another
 (`gh workflow run "<name>" -R <repo>`), not all at once.
 
