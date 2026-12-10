@@ -67,6 +67,17 @@
 !/process-engine-api-adapter.wiki/
 !/renovate-config/
 !/spi-for-java/
+!/business-cockpit-camunda7-adapter/
+!/business-cockpit-camunda7-adapter.wiki/
+!/business-cockpit-camunda8-adapter/
+!/business-cockpit-camunda8-adapter.wiki/
+!/business-cockpit-process-engine-api-adapter/
+!/business-cockpit-process-engine-api-adapter.wiki/
+!/business-cockpit-module-kit/
+!/hazelcast-shared-election-cache/
+!/ops/
+!/ops.wiki/
+!/skills/
 
 .DS_Store
 __pycache__/

@@ -105,6 +105,7 @@
         { "name": "gruelbox-phase-two-outbox", "baseRef": "main" },
         { "name": "business-cockpit-spi-for-java", "baseRef": "main" },
         { "name": "business-cockpit-spi-for-java.wiki", "baseRef": "master" },
+        { "name": "business-cockpit-module-kit", "baseRef": "main" },
         { "name": "business-cockpit", "baseRef": "main" },
         { "name": "business-cockpit.wiki", "baseRef": "master" },
         { "name": "business-cockpit-camunda8-adapter", "baseRef": "main" },
@@ -116,7 +117,9 @@
         { "name": "business-cockpit-operaton-adapter", "baseRef": "main" },
         { "name": "business-cockpit-operaton-adapter.wiki", "baseRef": "master" },
         { "name": "business-cockpit-cibseven-adapter", "baseRef": "main" },
-        { "name": "business-cockpit-cibseven-adapter.wiki", "baseRef": "master" }
+        { "name": "business-cockpit-cibseven-adapter.wiki", "baseRef": "master" },
+        { "name": "ops", "baseRef": "main" },
+        { "name": "ops.wiki", "baseRef": "master" }
     ],
 
     // --- Warmup builds ------------------------------------------------------

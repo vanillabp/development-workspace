@@ -86,6 +86,34 @@
 	path = business-cockpit
 	url = git@github.com:vanillabp/business-cockpit.git
 	branch = main
+[submodule "business-cockpit-camunda7-adapter"]
+	path = business-cockpit-camunda7-adapter
+	url = git@github.com:vanillabp/business-cockpit-camunda7-adapter.git
+	branch = main
+[submodule "business-cockpit-camunda7-adapter.wiki"]
+	path = business-cockpit-camunda7-adapter.wiki
+	url = git@github.com:vanillabp/business-cockpit-camunda7-adapter.wiki.git
+	branch = master
+[submodule "business-cockpit-camunda8-adapter"]
+	path = business-cockpit-camunda8-adapter
+	url = git@github.com:vanillabp/business-cockpit-camunda8-adapter.git
+	branch = main
+[submodule "business-cockpit-camunda8-adapter.wiki"]
+	path = business-cockpit-camunda8-adapter.wiki
+	url = git@github.com:vanillabp/business-cockpit-camunda8-adapter.wiki.git
+	branch = master
+[submodule "business-cockpit-process-engine-api-adapter"]
+	path = business-cockpit-process-engine-api-adapter
+	url = git@github.com:vanillabp/business-cockpit-process-engine-api-adapter.git
+	branch = main
+[submodule "business-cockpit-process-engine-api-adapter.wiki"]
+	path = business-cockpit-process-engine-api-adapter.wiki
+	url = git@github.com:vanillabp/business-cockpit-process-engine-api-adapter.wiki.git
+	branch = master
+[submodule "business-cockpit-module-kit"]
+	path = business-cockpit-module-kit
+	url = git@github.com:vanillabp/business-cockpit-module-kit.git
+	branch = main
 [submodule "business-cockpit-spi-for-java"]
 	path = business-cockpit-spi-for-java
 	url = git@github.com:vanillabp/business-cockpit-spi-for-java.git
@@ -94,3 +122,19 @@
 	path = business-cockpit-spi-for-java.wiki
 	url = git@github.com:vanillabp/business-cockpit-spi-for-java.wiki.git
 	branch = master
+[submodule "hazelcast-shared-election-cache"]
+	path = hazelcast-shared-election-cache
+	url = git@github.com:vanillabp/hazelcast-shared-election-cache.git
+	branch = main
+[submodule "ops"]
+	path = ops
+	url = git@github.com:vanillabp/ops.git
+	branch = main
+[submodule "ops.wiki"]
+	path = ops.wiki
+	url = git@github.com:vanillabp/ops.wiki.git
+	branch = master
+[submodule "skills"]
+	path = skills
+	url = git@github.com:vanillabp/skills.git
+	branch = main
