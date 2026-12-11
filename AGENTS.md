@@ -165,6 +165,12 @@ This is the default. Work this way without being asked.
     `setsid nohup ops/bin/build-queue.py > /tmp/vanillabp-build-queue.log 2>&1 < /dev/null &`.
     It is the one process you start and leave running. Why: it does not survive a restart of the
     container.
+11. Before every push and merge, wait for a free CI slot with `ops/bin/wait-idle.sh` and say
+    what the build is for: `ops/bin/wait-idle.sh "Merge camunda8-adapter#12, retry lost jobs"`.
+    It needs `GH_TOKEN_VANILLABP`, `GH_TOKEN_BLUEPRINTS` and `GH_TOKEN_PHACTUM`, all of which
+    `$(gh auth token)` can fill. Name the pull request or branch and, in a few words, what it
+    changes. Why: the maintainer reads this on the page of the build queue to see what the
+    waiting builds are for.
 
 The hook `.claude/hooks/no-unbounded-wait.sh` rejects a `while`/`until` loop with `sleep` and without
 `timeout`. The hook is the safety net, not the rule. More on reading checks: skill
