@@ -158,6 +158,13 @@ This is the default. Work this way without being asked.
    error already in the log). Why: a 40-minute run which fails after two minutes costs the full
    time. A run on GitHub is cancelled only by the maintainer, so tell them what you saw and which run
    it is, see [What only the maintainer does](#what-only-the-maintainer-does).
+10. Keep the page of the build queue running. It shows the maintainer which builds run and who
+    waits for a slot, in `BUILD-QUEUE.md` at the root of the workspace. Check with
+    `pgrep -af '[b]uild-queue.py'` when your session starts. If nothing runs, start it from the
+    root of the workspace:
+    `setsid nohup ops/bin/build-queue.py > /tmp/vanillabp-build-queue.log 2>&1 < /dev/null &`.
+    It is the one process you start and leave running. Why: it does not survive a restart of the
+    container.
 
 The hook `.claude/hooks/no-unbounded-wait.sh` rejects a `while`/`until` loop with `sleep` and without
 `timeout`. The hook is the safety net, not the rule. More on reading checks: skill
