@@ -37,6 +37,21 @@ A merge script first waits until at least one check line exists, then merges onl
 is `pass` or `skipping`. Before you merge by hand, look at `gh run list -R <repo> --branch <branch>`
 for the head SHA.
 
+A running check run has an empty `conclusion`, not `null`. So the jq expression
+`.conclusion // .status` gives an empty string for it, and a wait loop which looks for
+`IN_PROGRESS` ends at once. A script once merged a pull request this way, one minute before its
+check was done. Read `status` first, and `conclusion` only when the status is `COMPLETED`:
+
+```bash
+gh pr view <nr> -R <repo> --json statusCheckRollup --jq '.statusCheckRollup
+  | map(select(.__typename == "CheckRun"))
+  | length > 0 and all(.[]; .status == "COMPLETED"
+      and (.conclusion | IN("SUCCESS", "SKIPPED", "NEUTRAL")))'
+```
+
+The list can also hold commit statuses (`StatusContext`). They have only a `state`, and it must be
+`SUCCESS`. The command above leaves them out.
+
 After a new push to an open pull request, the run of the old head may go on next to the new one,
 if its workflow does not cancel it itself. Then two full builds run side by side. Cancelling a run
 is the maintainer's decision, so name the old run to them instead of cancelling it.
