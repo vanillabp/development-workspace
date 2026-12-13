@@ -231,6 +231,10 @@ Ask the maintainer, and give them the finished command, for any of these:
 A question from the maintainer ("why does X wait for me?") is a question, not an order. Answer it,
 then ask whether you should act.
 
+In a message to the maintainer, link every pull request, issue and workflow run you name with its
+GitHub URL, and write the repository in the text: `[camunda7-adapter#161](https://github.com/vanillabp/camunda7-adapter/pull/161)`,
+never a bare `#161`. The maintainer opens them from the chat with one click.
+
 ## Renovate and the stop list
 
 - `STOP-LIST.md` in `vanillabp/ops` is the one list of versions we do not take yet. Read it there,
