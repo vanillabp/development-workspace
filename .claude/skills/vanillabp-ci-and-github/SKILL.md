@@ -162,6 +162,16 @@ like a problem of Maven Central, but it is not.
 - On `Failed to resolve` in the matrix, first check which cache the job got: the warning "The
   Maven cache of this run is gone", or "Cache hit for restore-key" in the cache step.
 
+## Shared build files
+
+The actions `use-maven` and `forget-cached-snapshots` and the check scripts for decisions and
+javadoc exist once, in `vanillabp/maven-release-parent`. All repositories use them from `main`.
+Never copy one into a repository, and never pin a reference to a commit.
+
+A merge there takes effect in every repository at once. When many repositories turn red in the same
+step at the same time, look at the last commits of `maven-release-parent` first. Read the section
+"Shared build files" of its `README.md` before you change one of these files.
+
 ## Nightly workflows
 
 Scheduled runs often start hours late. Look at them with

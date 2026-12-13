@@ -177,7 +177,7 @@ A number gets claimed while a branch is open, so the log on `origin/main` is onl
 answer. The open pull requests are the other half:
 
 ```bash
-bin/check-decision-numbers.sh                  # where the repository has the script
+script=$(curl -fsSL https://raw.githubusercontent.com/vanillabp/maven-release-parent/main/.github/scripts/check-decision-numbers.sh) && bash -c "$script"
 ```
 
 By hand it is:

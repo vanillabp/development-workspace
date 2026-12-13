@@ -127,8 +127,9 @@ SQL) — better readability.
   untrue, **ask before writing the change**; a decision is superseded rather than edited, keeps
   its number, and the successor gets the next free one. Each repository's `AGENTS.md` states it.
   Before you open a pull request, check that a number your branch hands out is still free,
-  against `origin/main` AND against every open pull request (`bin/check-decision-numbers.sh`
-  where the repository has it). A second branch claims the same number easily, and at the merge
+  against `origin/main` AND against every open pull request with the shared script
+  `check-decision-numbers.sh` (see "Shared build files" in the `README.md` of
+  `vanillabp/maven-release-parent`). A second branch claims the same number easily, and at the merge
   a `see decision 21` in a Java file can no longer be changed. Read each citation before you
   renumber: a branch may cite a number somebody else handed out, and that one stays.
 - **`UPGRADE.md`** (every repository which has one) = the step from VanillaBP 1 to the 2.0
