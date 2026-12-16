@@ -134,8 +134,11 @@ compiler's line table.
   **only when the test fails** — build logs stay clean. Add
   `@SuppressBackgroundOutput` when background threads (Testcontainers, DB drivers)
   would print after the class finished. The extension is also a `ParameterResolver`:
-  inject `CapturedOutput` to **assert log content** (exactly right for testing the
-  guiding startup messages of `vanillabp-config-validation`).
+  inject `CapturedOutput` to **assert log content**. A finding of the start is NOT asserted
+  this way, see `StartupFindingsReader` below.
+- **`StartupFindingsReader.findingsOf(...)`** for the findings of a start. It returns one
+  `StartupFinding` per finding, with `severity()`, `topic()`, `scope()` and `message()`.
+  See the next section for the rule.
 - **`TestCoverageUtils.testCoverageJavaAgent(...)`**: forwards the JaCoCo agent into
   forked JVMs — mandatory for `QuarkusProdModeTest` (`setJVMArgs(...)`), otherwise the
   forked run produces no coverage.
@@ -229,6 +232,35 @@ compiler's line table.
   that a SECRET or a raw value does not leak into a message (there is no positive twin, and
   the point is the absence itself), and a phrase taken from a constant rather than typed
   out, which a rename carries along.
+- **A startup finding is asserted as ONE entry, never as a string.** At the end of a start
+  VanillaBP writes its findings as one block. Each finding has a subject line (the scope:
+  workflow module, BPMN process, adapter id) and a sentence below it (the message). A test
+  which searches the whole output for the scope and for the sentence on their own passes when
+  the two halves come from two DIFFERENT findings. Many findings name the same adapter id, so
+  `contains("adapter 'c7own'")` is true for nearly every start. Read the findings instead and
+  match scope and message of the same one:
+
+  ```java
+  final var findings = StartupFindingsReader.findingsOf(
+      application.getBean(MigrationAdapterProperties.class));
+  assertTrue(findings
+      .stream()
+      .anyMatch(finding -> (finding.scope() != null)
+          && finding.scope().contains("adapter 'c7own'")
+          && finding.message().contains(MISSING_DELIVERY_LOG)),
+      findings::toString);
+  ```
+
+  The reader takes the `MigrationAdapterProperties` of the application (or its
+  `StartupFindings`) and reads them from the running application, not from the output, so
+  a new layout of the block breaks no test. So read them BEFORE the application is closed.
+  Severity and topic come back as the platform's enum constants; compare them with `==` to
+  `StartupFindings.Severity` and `StartupTopic`. `entry()` gives one finding as
+  `scope: message`, for a phrase which spans both halves. A finding which arrives after the
+  block was written goes to the log on its own line and is not returned; assert that one
+  line, scope and message together, on the output. Section 3.9 of
+  `migration-adapter/ADAPTER-AUTHORS.md` in `adapter-platform-integration` describes the
+  findings.
 - **A test class which reads the delivery log gets a database of its own.** The table
   `VANILLABP_TASK_DELIVERY` survives the change from one test class to the next, while the
   workflow aggregates start fresh with every context. A class reading the delivery log then
@@ -268,7 +300,8 @@ compiler's line table.
 3. Rollback/idempotency/recovery shapes where transactions or at-least-once semantics
    are involved (copy the outbox IT shapes), with every precondition read from the store
    rather than from a listener.
-4. Startup-message tests assert message CONTENT (property keys!) via `CapturedOutput`, and
+4. Startup-finding tests assert message CONTENT (property keys!) and the scope of the SAME
+   finding through `StartupFindingsReader`, never two parts of the output on their own, and
    every sentence one of them excludes is asserted positively somewhere in the same class.
 5. Check the per-platform coverage reports afterwards; fill gaps with integration
    tests first, unit tests for the remaining edges. Target >90% per platform, build breaks at 85.
