@@ -359,6 +359,12 @@ never a bare `#161`. The maintainer opens them from the chat with one click.
   was used. Never remove it, also not to satisfy a CLA check.
 - Always name pull requests and issues with their repository, for example `camunda7-adapter#161`,
   never just `#161`. Why: with many repositories, a bare number is ambiguous.
+- In every message to the maintainer, link each pull request, issue, CI run and board story to
+  its page on GitHub, also in lists and status updates. A story is named by its title and linked
+  as `https://github.com/orgs/<org>/projects/<number>?pane=issue&itemId=<fullDatabaseId>` (the
+  GraphQL fields `fullDatabaseId` and `project { url }` of the `ProjectV2Item`). Never name a story
+  by its node id (`PVTI_...`): GitHub shows that id nowhere. Why: the maintainer opens what is named
+  with one click instead of searching for it.
 - Feedback on one file applies to every file of the set. After each pass, grep all files for the
   old statement and fix every hit.
 - Do not stop and wait for an answer. Write the question into the issue, pull request or agent brief
