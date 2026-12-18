@@ -122,9 +122,14 @@ module". Everything else about tests is in `vanillabp-testing`.
   version adds builder or configuration options (for example new `CamundaClientBuilder` methods
   for client certificates), the same upgrade offers them as adapter keys under
   `vanillabp.adapters.<id>.*`, validated at startup, with README and wiki updated. A release
-  line whose client lacks the option refuses the key with a message saying so. An option the
-  client has and the adapter does not pass on is a gap for every user, so it is not parked as
-  "a feature for later".
+  line whose client lacks the option accepts the key, ignores it and says so in one line at
+  startup. An application then moves between lines with one configuration (decision 36 of
+  `camunda8-adapter`, about `job-lease`). The exception is an option whose absence makes the
+  connection fail with an error which names nothing of the configuration, such as a client
+  certificate. There the start ends with a message which names the keys and the first line
+  which reads them (decision 108 of `camunda8-adapter`). An option the client has and the
+  adapter does not pass on is a gap for every user, so it is not parked as "a feature for
+  later".
 - **Retries exist only where the model sets them.** A job without explicitly modelled retries
   fails at once and raises an incident. This holds for tasks and for modelled listeners
   (decisions 83 and 87 of `camunda8-adapter`), as in version 1. The task may write somewhere,
