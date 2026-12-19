@@ -59,6 +59,11 @@ item in the project of its repository:
   merge is green. Why: whoever reads the project sees what runs and what only waits.
 - A finding on the way becomes a new story in the project, not extra work inside the current
   change. Why: a finding that lives only in a report or a chat is lost for planning.
+- Finish a story; never leave it In progress. A "Done when" item which only an outside event can
+  prove (the next real conflict, the next release) does not hold it open: close the story on the
+  evidence at hand, with a dated note which names that evidence, and move the open proof into a
+  follow-up story which the note links. Why: a story which waits for something nobody controls
+  stays In progress for weeks, and the project no longer shows what is still being worked on.
 
 ## How a change runs
 
