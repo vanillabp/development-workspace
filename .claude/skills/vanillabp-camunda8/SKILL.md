@@ -204,6 +204,8 @@ rule is "runtime >= gencode of the client", not "exactly this version". Our own 
 runs on the version the Spring Boot BOM brings. A pin elsewhere would fix a version that only the
 Camunda client needs.
 
-In `camunda8-adapter` the number is the gencode version of the newest pinned client, written
-before the Spring Boot BOM import, and `Camunda8ProtobufPinTest` checks it against the client of
-the line. Renovate is off for `com.google.protobuf`; the pin moves when a client pin moves.
+In `camunda8-adapter` the number is the `protobuf-java` version which the POM of the newest
+pinned client declares, written before the Spring Boot BOM import. `Camunda8ProtobufPinTest`
+checks it against that POM. The gencode version of the client is only a lower bound, and the two
+can differ: from `8.10.0-rc3` on the client declares 4.36.2, while its generated classes check
+for 4.34.2. Renovate is off for `com.google.protobuf`; the pin moves when a client pin moves.
