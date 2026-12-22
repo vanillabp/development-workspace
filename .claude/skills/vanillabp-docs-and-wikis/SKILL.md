@@ -30,6 +30,11 @@ platform wiki and `Home.md` of the Camunda 7 adapter wiki.
    Each BPMS you use gets a section below `vanillabp.adapters`.
 ```
 
+In a repository, every `README.md` with four or more `##` sections needs one. The job
+`readme-toc-check` runs the shared check `check-readme-toc` of vanillabp/maven-release-parent, and
+it fails a README above that threshold without a table of contents. It does not check the anchors,
+so follow each link once after you write it.
+
 **No repeated title.** GitHub shows the page title itself. So the page does not start with a
 heading that repeats it, not even in other words.
 
