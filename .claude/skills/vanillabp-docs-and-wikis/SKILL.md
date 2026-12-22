@@ -73,12 +73,13 @@ together with VanillaBP 2.0. Its migration starts from 0.4.x.
   `vanillabp/skills` follows the same rule.
 - Version 1 ran on Spring Boot only. So texts about what is left over from version 1 (old keys,
   old artifacts, old behaviour) describe Spring Boot only. Quarkus appears there only as a target.
-- The upgrade from version 1 to 2.0 targets Spring Boot 4.1, also now that 4.2 exists (4.2 is on
-  the stop list in `vanillabp/ops`). A project below 4.1 first moves to Spring Boot 4.1 together
-  with the last version-1 releases, so the changes of Spring Boot 4 and of VanillaBP 2 do not land
-  in the same step. The wiki page `Migrating-from-version-1` (section about the runtime) and the
-  user skill name those releases. When Renovate raises Spring Boot somewhere, do not move this
-  target along.
+- The upgrade from version 1 to 2.0 targets Spring Boot 4.2, the line VanillaBP 2 is built and
+  tested against; VanillaBP 2 runs on 4.1 as well. A project below 4.2 first moves to Spring Boot
+  4.2 together with the last version-1 releases, so the changes of Spring Boot 4 and of VanillaBP 2
+  do not land in the same step. Where a version-1 artifact does not start on 4.2, that first step
+  takes 4.1. The wiki page `Migrating-from-version-1` (section about the runtime) and the user
+  skill name those releases. When Renovate raises Spring Boot to a new minor somewhere, do not move
+  this target along; the maintainer decides it.
 
 **Why.** Writing down every step between snapshots makes the reader follow the team's learning
 instead of their own upgrade. And a migration page once warned about an old key "on Quarkus", a
