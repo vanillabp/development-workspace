@@ -23,6 +23,29 @@ directories that are **not** part of this repo (legacy repos
 such as `prompts*`, `dev-containers-blueprints`, `processengineapi-adapter`)
 stay untracked by design — see `.gitignore`.
 
+1. [From a bug to a pull request](#from-a-bug-to-a-pull-request)<br>
+   How to hand a bug in VanillaBP to a coding agent.
+2. [What you need](#what-you-need)<br>
+   The account and the tools to have before you start.
+3. [Cloning](#cloning)<br>
+   How to clone the workspace with all its submodules.
+4. [Building the repositories in order](#building-the-repositories-in-order)<br>
+   Which repository builds on which, and the order to build them in.
+5. [From a change to a pull request](#from-a-change-to-a-pull-request)<br>
+   How to start a branch from a fresh `main` and open a pull request.
+6. [Using the published snapshots](#using-the-published-snapshots)<br>
+   How to build one repository without building the ones before it.
+7. [Referenced repositories (submodules)](#referenced-repositories-submodules)<br>
+   The submodules of the workspace and where each one comes from.
+8. [Files](#files)<br>
+   The project files of the DevContainer tooling which live in this repository.
+9. [Prerequisites](#prerequisites)<br>
+   What the host machine needs for the DevContainer tooling.
+10. [Noteworthy & Contributors](#noteworthy--contributors)<br>
+    Who develops VanillaBP.
+11. [License](#license)<br>
+    The license of this repository.
+
 ## From a bug to a pull request
 
 Found a bug in VanillaBP? You can hand it to a coding agent.
