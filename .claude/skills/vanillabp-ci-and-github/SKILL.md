@@ -1,6 +1,6 @@
 ---
 name: vanillabp-ci-and-github
-description: How to read and wait for GitHub Actions runs of the VanillaBP repositories without false results, and the CI traps seen so far. Covers checks per head SHA, finding the main run of a merge, the GitHub API limit, concurrency groups, stacked pull requests, HTTP 429 from Maven Central, mixed snapshots and the Maven cache in the blueprints CI, the names of the nightly workflows, Renovate's automerge rules and pushes into a wiki. Use whenever you wait for, judge or re-run a CI run, merge a pull request, or write a script which does any of that.
+description: How to read and wait for GitHub Actions runs of the VanillaBP repositories without false results, and the CI traps seen so far. Covers that a pull request brings no new alert, checks per head SHA, finding the main run of a merge, the GitHub API limit, concurrency groups, stacked pull requests, HTTP 429 from Maven Central, mixed snapshots and the Maven cache in the blueprints CI, the names of the nightly workflows, Renovate's automerge rules and pushes into a wiki. Use whenever you wait for, judge or re-run a CI run, merge a pull request, or write a script which does any of that.
 ---
 
 # CI and GitHub in the VanillaBP repositories
@@ -55,6 +55,21 @@ The list can also hold commit statuses (`StatusContext`). They have only a `stat
 After a new push to an open pull request, the run of the old head may go on next to the new one,
 if its workflow does not cancel it itself. Then two full builds run side by side. Cancelling a run
 is the maintainer's decision, so name the old run to them instead of cancelling it.
+
+## A pull request brings no new alert
+
+Green checks are not enough: a pull request also brings no new alert. CodeQL and the dependency
+review (`dependency-review.yaml`, `fail-on-severity: high`) run on every pull request.
+
+- A new code-scanning result is fixed in the same pull request. If it is no real problem, list it
+  in the pull request text with rule, file and reason. The maintainer dismisses it; an agent never
+  does.
+- A red dependency review means the change brings a vulnerable dependency. Raise or pin it in the
+  same pull request.
+- While an alert is open, the pull request text and the commits give the number per severity, not
+  the package, the advisory or the file. The diff names the coordinates where a pin needs them.
+- After the merge, read the open alerts of the repository again. A count which does not drop as
+  expected is a finding for a new story.
 
 ## Finding the run on `main` after a merge
 

@@ -57,6 +57,15 @@ item in the project of its repository:
   needed for the next release, P1 if there is time, P2 can wait).
 - Set the status to In progress when the work starts, and to Done when the `main` run after the
   merge is green. Why: whoever reads the project sees what runs and what only waits.
+- A pull request brings no new alert: no new code-scanning result and no new vulnerable
+  dependency. CodeQL and the dependency review check every pull request. A result which is no
+  real problem is listed in the pull request text with rule, file and reason, for the maintainer
+  to dismiss. An agent never dismisses an alert. Why: an alert which an agent dismisses is gone
+  from the maintainer's view, and the maintainer decides what is no real problem.
+- While an alert is open, no public text (pull request, commit, issue, wiki) names its package,
+  its advisory or the file where it is found; give the number per severity. The code itself may
+  name the coordinates, because a pin or an exclusion has to. Why: until the fix is merged, such a
+  text tells everybody where the weakness is.
 - A finding on the way becomes a new story in the project, not extra work inside the current
   change. Why: a finding that lives only in a report or a chat is lost for planning.
 - Finish a story; never leave it In progress. A "Done when" item which only an outside event can
